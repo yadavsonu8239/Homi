@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Real Lab: Experiments 6 and 8</title><meta name="claude:search" content="A virtual physics practical lab for school students with two experiments: air pressure with a bottle and bag, and reading a thermometer. Students drag the apparatus, read the concept and check answers.">
+<style>body{margin:0;background:#152025;color:#122;font:16px/1.45 system-ui,sans-serif}main{max-width:620px;margin:auto;padding:10px}
+select,input{font:inherit;width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:2px solid #789;background:#fff;color:#122}
+svg{width:100%;display:block;touch-action:none;user-select:none;border-radius:14px;margin:10px 0}text{font:14px system-ui,sans-serif}.g{cursor:grab}
+.card{background:#fdfbf3;border-radius:12px;padding:12px;margin-bottom:10px}.ok{color:#08703a}.no{color:#b3261e}p{margin:10px 0 4px}h2{font-size:18px;margin:0 0 6px}h3{font-size:16px;margin:16px 0 4px;color:#0b5c86}summary{cursor:pointer;color:#0b5c86;font-weight:600;padding:4px 0}details div{background:#e9f7ee;border-left:4px solid #178a4c;padding:8px 10px;border-radius:6px}</style></head><body><main>
+<select id="pick" aria-label="Experiment"><option value="6">Experiment 6: Air pressure</option><option value="8">Experiment 8: Thermometer</option></select>
+<div class="card" id="learn"></div>
+<svg id="lab" viewBox="0 0 360 440" role="img" aria-label="Lab table"></svg>
+<div class="card" id="say" aria-live="polite"></div><div class="card" id="info"></div></main>
+<script>
+const $=i=>document.getElementById(i),S=$('lab');
+let exp=6,drag=null,sq=false,by=0,last=0,dir=0,tx,ty,cubes,water,read,ice,fire,extra,push=0,bub=0,tick=0;
+function reset(){by=0;sq=false;tx=300;ty=275;extra=40;push=0;bub=0;water=45;read=30;ice=0;fire=false;cubes=[0,1,2].map(i=>({x:45+i*30,y:400,used:false}))}
+const R=(x,y,w,h,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+const P=(d,s,w=2,f='none')=>`<path d="${d}" stroke="${s}" stroke-width="${w}" fill="${f}" stroke-linecap="round"/>`;
+const T=(x,y,t,c='#122')=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}">${t}</text>`;
+const room=()=>`<defs><linearGradient id="gl"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".2" stop-color="#fff" stop-opacity=".08"/><stop offset=".85" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient><linearGradient id="wa" x2="0" y2="1"><stop offset="0" stop-color="#6cc5f0" stop-opacity=".6"/><stop offset="1" stop-color="#176b9e" stop-opacity=".75"/></linearGradient><pattern id="tile" width="45" height="45" patternUnits="userSpaceOnUse"><rect width="45" height="45" fill="#dfe9e6"/><path d="M45 0H0V45" stroke="#b7c8c4" fill="none"/></pattern></defs>`+R(0,-80,360,450,'url(#tile)')+R(0,370,360,70,'#6b442a')+R(0,370,360,9,'#b58a62')+'<ellipse cx="160" cy="372" rx="115" ry="8" opacity=".25"/>';
+function six(){
+ const bottom=150+by,sub=Math.max(0,bottom-220),inside=220+push,air=Math.max(0,extra+sub-push),r=7+air*.22,y=by;
+ let h=room()+R(75,220-push*.1,170,150+push*.1,'url(#wa)');
+ h+=`<g class="g" data-d="bottle">`+R(125,inside,70,Math.max(0,bottom-inside),'#0d5f91','opacity=".45"')
+ +P(`M122 ${bottom}V${y+20}L146 ${y-8}V${y-24}H174V${y-8}L198 ${y+20}V${bottom}`,'#31606e',4,'url(#gl)')+R(140,y-28,40,9,'#c62828')+`</g>`;
+ h+=`<path data-d="bag" class="g" d="M147 ${y-26}C${145-r} ${y-30-r} ${160-r} ${y-30-2*r} 160 ${y-28-2*r}C${160+r} ${y-30-2*r} ${175+r} ${y-30-r} 173 ${y-26}Z" fill="#f48fb1" fill-opacity=".8" stroke="#ad1457" stroke-width="2"/>`;
+ if(bub>0)for(let k=0;k<6;k++){const z=(tick*11+k*23)%110;h+=`<circle cx="${k%2?118-k:202+k}" cy="${bottom-z*Math.min(1,sub/110)}" r="${3+k%3}" fill="#fff" stroke="#176b9e"/>`}
+ if(!sub&&sq&&air>0)for(let k=0;k<4;k++)h+=P(`M${138+k*14} ${bottom+8+(tick*5+k*7)%22}v12`,'#e65100',3);
+ h+=R(75,150,170,220,'url(#gl)','pointer-events="none"')+P('M70 145L75 150V370H245V150L250 145','#4d7380',4)+P('M75 220H245','#fff',2)+'';
+ if(dir&&sub){for(let k=0;k<3;k++){const yy=y+((dir>0?-1:1)*(tick*4+k*25)%75+75)%75-20;h+=`<circle cx="${152+k*8}" cy="${yy}" r="4" fill="#ff9800"/>`}}
+ const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#e65100" pointer-events="none"/>`;
+ for(let k=0;k<Math.round(air/11);k++){const g=k*2.4+tick*.25,d=r*.75*Math.sqrt(((k*7)%17+1)/18);h+=dot(160+d*Math.cos(g),y-28-r+d*Math.sin(g))}
+ const low=Math.min(bottom,inside)-8,hi=y+22;if(low>hi)for(let k=0;k<12;k++)h+=dot(160+28*Math.sin(k*12.9+tick*.21*(1+k%3*.3)),hi+(low-hi)*(.5+.48*Math.sin(k*7.7+tick*.17*(1+k%4*.25))));
+ const tag=(x,yy,x2,y2,t)=>P(`M${x} ${yy}L${x2} ${y2}`,'#456',1)+`<text x="${x}" y="${yy-4}" text-anchor="middle" font-weight="700">${t}</text>`;
+ h+=tag(55,y-45,150,y-28-r,'Plastic bag')+tag(48,y+45,124,y+45,'Bottle A')+tag(310,200,245,220,'Water level')+tag(310,290,245,300,'Glass B')+T(180,400,'Orange dots show air','#fff');
+ $('say').innerHTML=(sq?(!sub?(air>0?'Pressing: air is leaving through the open bottom of A.':'All the air is out of the bag. It is flat. A still holds air.'):bub>0?'Water in A has reached the rim. Extra air escapes as bubbles and is lost.':'Pressing: air goes back into A and pushes the water down. Pressure in A is now higher than atmospheric.')
+ :dir&&sub?(dir>0?'Water enters A and pushes air into the bag. It inflates.':'Water leaves A and air returns from the bag. It deflates.')
+ :!sub?(extra>0?'There is air in the bag. Press and hold it to remove the air, then lower the bottle.':'The bag is flat. Drag the bottle down into the water.')
+ :'At rest: water level in A = water level in B. Pressure in A = atmospheric.')+`<br><b>Pressure in A: atmospheric${push>2?' + '+(push/20).toFixed(1)+' cm of water':''}</b>`;
+ h+=`<g class="g" data-d="again">`+R(268,12,82,30,'#fff','rx="8" stroke="#567"')+T(309,32,'Start again')+'</g>';
+ return h;
+}
+function eight(){
+ const inW=tx>85&&tx<235&&ty>240,c=Math.round(read);
+ let h=room()+R(85,240,150,110,'url(#wa)')+R(85,190,150,160,'url(#gl)')+P('M80 185L85 190V350H235V190L242 184','#4d7380',4)+[260,285,310,335].map(y=>P(`M88 ${y}h14`,'#4d7380')).join('');
+ h+=P('M110 355L100 395M210 355L220 395M90 355H230','#333',5);
+ h+=`<g data-d="fire" class="g">`+R(135,378,50,20,'#999','rx="4"')+R(153,362,14,18,'#777')+`<circle cx="195" cy="388" r="9" fill="${fire?'#e53935':'#444'}"/>`+T(215,432,fire?'Tap burner to turn off':'Tap burner to light','#fff')+`</g>`;
+ if(fire)h+=`<path d="M148 362Q${155+tick%3*3} 325 172 362Z" fill="#ff9800"/><path d="M154 362q6 -${20+tick%2*5} 12 0z" fill="#42a5f5"/>`;
+ for(let k=0;k<Math.ceil(ice);k+=1)h+=R(95+k*47,243+(k%2)*8,20*Math.min(1,ice-k),16*Math.min(1,ice-k),'#e3f7ff','stroke="#69a9c4" rx="4" opacity=".9"');
+ if(water>97)for(let k=0;k<12;k++)h+=`<circle cx="${95+k*37%130}" cy="${345-(tick*7+k*23)%105}" r="${3+k%4}" fill="#fff" opacity=".8"/>`;
+ if(water>70)for(let k=0;k<4;k++)h+=P(`M${110+k*32} ${225-(tick*3+k*9)%40}q10 -12 0 -24t0 -24`,'#9aa',3);
+ cubes.forEach((q,i)=>{if(!q.used)h+=R(q.x-12,q.y-10,24,20,'#d6f1ff',`stroke="#4a90b0" rx="4" class="g" data-d="${i}"`)});
+ h+=T(75,432,'Ice cubes','#fff')+`<g data-d="t" class="g">`+R(tx-18,ty-260,36,280,'transparent')+R(tx-7,ty-250,14,255,'#fff','stroke="#567" rx="6" fill-opacity=".85"')+R(tx-2.5,ty-(read+10)*2,5,(read+10)*2,'#d32f2f')+`<circle cx="${tx}" cy="${ty+6}" r="9" fill="#d32f2f"/>`;
+ for(let v=-10;v<=110;v+=10)h+=P(`M${tx+1} ${ty-(v+10)*2}h7`,'#122',1);
+ h+='</g>';
+ h+=`<g class="g" data-d="again">`+R(10,12,82,30,'#fff','rx="8" stroke="#567"')+T(51,32,'Start again')+'</g>';
+ h+=T(48,215,'Beaker')+P('M50 220L84 245','#456',1)+T(tx,ty-258,'Thermometer')+T(300,345,'Burner')+P('M292 350L190 385','#456',1);
+ if(inW){const m=Math.round((water-6)/10)*10,top=Math.max(40,Math.min(250,145-(read-m)*6));
+  h+=R(262,25,86,240,'#fff','stroke="#8a6d2f" stroke-width="6" rx="40"')+R(280,33,7,224,'#e7eef2')+R(280,top,7,257-top,'#d32f2f')+T(305,18,'Magnifier');
+  for(let v=Math.max(-10,m-17);v<=Math.min(110,m+17);v++){const y=145-(v-m)*6;if(y>40&&y<250)h+=P(`M290 ${y}h${v%10?v%5?8:13:19}`,'#122',1)+(v%10?'':`<text x="313" y="${y+5}">${v}</text>`)}}
+ if(inW){const df=water-read;h+=`<text x="305" y="290" text-anchor="middle" style="font-size:18px;font-weight:700">${df>.5?'▲ Rising':df<-.5?'▼ Falling':'● Steady'}</text>`}
+ $('say').textContent=ty>=340&&inW?'The bulb is touching the bottom. Lift it a little.':!inW?'Pick up the thermometer and put its bulb in the water. Drag ice into the beaker, or light the burner.':Math.abs(read-water)>.5?'Wait: the red column is moving.':water>99?'The water is boiling. Read the magnifier.':'Read the scale in the magnifier.';
+ return h;
+}
+const draw=()=>{S.setAttribute('viewBox',exp==6?'0 -80 360 520':'0 0 360 440');S.innerHTML=exp==6?six():eight()};
+const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(S.getScreenCTM().inverse());
+let off={x:0,y:0};
+S.onpointerdown=e=>{const d=e.target.closest('[data-d]');if(!d)return;const k=d.dataset.d,p=pt(e);S.setPointerCapture(e.pointerId);
+ if(k=='again'){reset();quiz();return draw()} if(k=='fire'){fire=!fire;return draw()} if(k=='bag'){sq=true;return draw()}
+ drag=k;const o=k=='bottle'?{x:0,y:by}:k=='t'?{x:tx,y:ty}:cubes[k];off={x:p.x-o.x,y:p.y-o.y}};
+S.onpointermove=e=>{if(!drag)return;const p=pt(e),x=p.x-off.x,y=p.y-off.y;
+ if(drag=='bottle'){by=Math.max(0,Math.min(215,y));dir=Math.sign(by-last)||dir;last=by;still=0}
+ else if(drag=='t'){tx=Math.max(20,Math.min(340,x));ty=Math.max(260,Math.min(tx>85&&tx<235?340:360,y))}
+ else{cubes[drag].x=x;cubes[drag].y=y}draw()};
+S.onpointerup=S.onpointercancel=()=>{const q=cubes[drag];if(q){if(q.x>80&&q.x<240&&q.y>150&&q.y<350){q.used=true;ice++}else{q.x=45+drag*30;q.y=400}}drag=null;sq=false;push=0;draw()};
+let still=0;
+setInterval(()=>{tick++;if(++still>5)dir=0;
+ if(sq){const sub=Math.max(0,by-70);push+=5;const over=push-sub;if(over>0){const lost=Math.min(over,extra);extra-=lost;if(lost>0&&sub)bub=6;push=sub}}
+ if(bub>0)bub--;
+ water+=fire?.5:(30-water)*.0004;
+ if(ice>0){const m=Math.min(ice,Math.max(0,water)*.0008);ice-=m;water-=m*10}
+ water=Math.max(0,Math.min(100,water));
+ read+=((tx>85&&tx<235&&ty>240?water:30)-read)*.05;draw()},100);
+const L={6:{title:'Concept: air pressure',
+text:['<b>Air takes up space.</b> An “empty” bottle is full of air.','<b>Air pushes on everything.</b> This push is called atmospheric pressure.','<b>Air flows from higher pressure to lower pressure.</b>','<b>In this experiment:</b> when bottle A goes down, water enters from below and needs space. The air moves up into the bag, so the bag inflates. When A is lifted, water leaves and the air comes back.','<b>Remember:</b> water goes in → air goes out. Water goes out → air comes back.'],
+book:[['Observation 1: What happens to the bag when A is pushed down?','The bag inflates, because water entering A pushes the air into the bag.'],['Observation 2: What happens to the bag when A is lifted?','The bag deflates, because water leaves A and air returns to the bottle.'],['Q1. Direction of air flow while pushing?','From bottle A to the plastic bag.'],['Q2. Direction of air flow while lifting?','From the plastic bag to bottle A.'],['Q3. Water level in A and in B?','A = B. The bag is loose, so the air in A does not push extra on the water.'],['Q4. Pressure of air in A compared with atmospheric pressure?','Equal (A = atmospheric), because the loose bag is not stretched.'],['Q5. Is pressure in an inflated balloon more or less than atmospheric? Why?','More. The stretched rubber squeezes the air inside, in addition to the atmosphere pressing from outside.']]},
+8:{title:'Concept: temperature and the thermometer',
+text:['<b>Temperature</b> tells how hot or cold something is.','<b>Liquids expand when heated</b> and contract when cooled. So the liquid in the thermometer rises in hot water and falls in cold water. Watch the red column move.','<b>Range</b> is the lowest to the highest mark: here −10 °C to 110 °C.','<b>One small division</b> = (30 − 20) ÷ 10 parts = 1 °C.','<b>To read correctly:</b> bulb fully in water, not touching the beaker; wait until the column stops; keep your eye level with the top of the column.'],
+book:[['Q1. Minimum temperature this thermometer can measure?','−10 °C, the lowest mark. In the exam, check the thermometer given to you.'],['Q2. Maximum temperature it can measure?','110 °C, the highest mark.'],['Q3. Difference between two consecutive lines?','1 °C, because 10 °C is divided into 10 equal parts.'],['Q4. Measure the temperature of the given water.','Write your own reading with the unit, for example 45 °C.'],['Q5. Range of a clinical thermometer?','35 °C to 42 °C, enough for human body temperature.'],['Q6. Temperature of boiling water in Fahrenheit?','212 °F, because 100 × 9 ÷ 5 + 32 = 212.']]}};
+function quiz(){const d=L[exp],qa=a=>a.map(([q,x])=>`<p><b>${q}</b></p><details><summary>Show answer</summary><div>${x}</div></details>`).join('');
+ $('learn').innerHTML=`<h2>${d.title}</h2>`+d.text.map(t=>`<p>${t}</p>`).join('')+'<p><b>Now try it on the table below.</b></p>';
+ $('info').innerHTML='<h2>Questions and answers</h2><p>First say or write your answer, then check it.</p><h3>Practical questions</h3>'+qa(d.book)}
+$('pick').onchange=e=>{exp=+e.target.value;drag=null;reset();quiz();draw()};
+reset();quiz();draw();
+</script></body></html>
